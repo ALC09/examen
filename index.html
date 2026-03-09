@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Mercadotecnia</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --bg-1: #0b1020;
+      --bg-2: #121933;
+      --panel: rgba(18, 25, 51, 0.82);
+      --panel-strong: rgba(19, 28, 58, 0.96);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #eef2ff;
+      --muted: #a8b3cf;
+      --primary: #7c9cff;
+      --primary-2: #5b7cff;
+      --accent: #8b5cf6;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --soft: rgba(255, 255, 255, 0.06);
+      --soft-2: rgba(255, 255, 255, 0.04);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(124, 156, 255, 0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(139, 92, 246, 0.16), transparent 24%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.65), rgba(0,0,0,0.2));
+    }
+
+    .container {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 46px;
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .hero-card, .side-card, .topbar-card, .result-card, .question-card {
+      animation: fadeUp 0.65s ease both;
+    }
+
+    .hero-card {
+      padding: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124,156,255,0.32), transparent 68%);
+      pointer-events: none;
+    }
+
+    .side-card { padding: 28px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(124, 156, 255, 0.14);
+      border: 1px solid rgba(124, 156, 255, 0.22);
+      color: #dbe6ff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 14px;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.7rem);
+      line-height: 1.06;
+      margin-bottom: 14px;
+      letter-spacing: -1.2px;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      margin-bottom: 10px;
+      letter-spacing: -0.4px;
+    }
+
+    .lead {
+      color: var(--muted);
+      line-height: 1.85;
+      max-width: 62ch;
+      margin-bottom: 0;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 24px 0 0;
+    }
+
+    .stat-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-2px);
+      border-color: rgba(124,156,255,0.35);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .feature-item {
+      background: var(--soft-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      color: #d4ddf8;
+      line-height: 1.65;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .feature-item:hover {
+      transform: translateX(4px);
+      border-color: rgba(139, 92, 246, 0.3);
+      background: rgba(139, 92, 246, 0.08);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 12px 28px rgba(91, 124, 255, 0.35);
+    }
+
+    .btn-secondary {
+      color: #eef2ff;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      border: 1px solid var(--border);
+    }
+
+    .btn-block {
+      width: 100%;
+      margin-top: 22px;
+    }
+
+    .topbar-card, .result-card {
+      padding: 24px 26px;
+      margin-bottom: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .topbar p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .progress {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      box-shadow: 0 0 18px rgba(124,156,255,0.35);
+      transition: width 0.35s ease;
+    }
+
+    .result-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .score-box {
+      min-width: 170px;
+      padding: 18px 22px;
+      border-radius: 20px;
+      text-align: center;
+      color: white;
+      background: linear-gradient(135deg, rgba(124,156,255,0.95), rgba(139,92,246,0.92));
+      box-shadow: 0 16px 32px rgba(91, 124, 255, 0.28);
+    }
+
+    .score-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      opacity: 0.92;
+      margin-bottom: 8px;
+    }
+
+    .score-value {
+      font-size: 2.2rem;
+      font-weight: 900;
+    }
+
+    .result-message, .score-text {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .question-card {
+      padding: 24px;
+      margin-bottom: 18px;
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 18px 34px rgba(0,0,0,0.22);
+    }
+
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .question-number {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #8fa0cb;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 1.06rem;
+      line-height: 1.8;
+      font-weight: 800;
+      color: white;
+      margin: 0;
+    }
+
+    .status {
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status.pending {
+      background: rgba(255,255,255,0.06);
+      color: #c8d3f2;
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    .status.correct {
+      background: rgba(34, 197, 94, 0.16);
+      color: #d5ffe3;
+      border-color: rgba(34, 197, 94, 0.22);
+    }
+
+    .status.incorrect {
+      background: rgba(239, 68, 68, 0.16);
+      color: #ffdada;
+      border-color: rgba(239, 68, 68, 0.22);
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+    }
+
+    .option {
+      width: 100%;
+      border-radius: 18px;
+      padding: 15px 16px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text);
+      transition: transform 0.18s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .option:hover {
+      transform: translateY(-1px);
+      background: rgba(124,156,255,0.08);
+      border-color: rgba(124,156,255,0.25);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.14);
+    }
+
+    .option.selected {
+      background: rgba(124,156,255,0.12);
+      border-color: rgba(124,156,255,0.42);
+    }
+
+    .option.correct {
+      background: var(--success-bg);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .option.wrong {
+      background: var(--danger-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .option:disabled {
+      cursor: default;
+      transform: none;
+    }
+
+    .option-letter {
+      font-weight: 900;
+      color: #dbe6ff;
+      margin-right: 8px;
+    }
+
+    .option-text {
+      flex: 1;
+      color: #e8eeff;
+    }
+
+    .option-icon {
+      min-width: 24px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      border-radius: 16px;
+      padding: 14px 16px;
+      line-height: 1.7;
+      font-size: 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #d7e0fb;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      color: white;
+      margin-bottom: 6px;
+    }
+
+    .feedback-title.correct { color: #86efac; }
+    .feedback-title.incorrect { color: #fca5a5; }
+
+    .sticky-submit {
+      position: sticky;
+      bottom: 14px;
+      z-index: 12;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .floating-submit {
+      padding: 14px;
+      border-radius: 22px;
+      background: rgba(8, 12, 26, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: min(100% - 20px, 1120px);
+        padding-top: 18px;
+      }
+
+      .hero-card, .side-card, .topbar-card, .result-card, .question-card {
+        padding: 18px;
+      }
+
+      .stats { grid-template-columns: 1fr; }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .actions .btn, .score-box {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section id="start-screen">
+      <div class="hero-grid">
+        <div class="card hero-card">
+          <div class="badge">● Simulador de examen</div>
+          <h1>Examen de Mercadotecnia</h1>
+          <p class="lead">
+            Practica con 50 preguntas, retroalimentación inmediata y explicaciones breves
+            después de cada respuesta para estudiar mejor y reforzar los conceptos.
+          </p>
+
+          <div class="stats">
+            <div class="stat-box">
+              <div class="stat-label">Preguntas</div>
+              <div class="stat-value" id="total-start">50</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Modo</div>
+              <div class="stat-value" style="font-size: 1.2rem;">Con explicación</div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="start-btn">
+            Iniciar examen
+          </button>
+        </div>
+
+        <div class="card side-card">
+          <h2>Características</h2>
+          <div class="feature-list">
+            <div class="feature-item">50 preguntas de opción múltiple.</div>
+            <div class="feature-item">Respuesta correcta visible después de contestar.</div>
+            <div class="feature-item">Cada respuesta tiene una explicación.</div>
+            <div class="feature-item">Tienes una barra de progreso.</div>
+            <div class="feature-item">Mucha suerte princesa.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="exam-screen" class="hidden">
+      <div class="card topbar-card">
+        <div class="topbar">
+          <div>
+            <h2 style="margin-bottom: 6px;">Examen de Mercadotecnia</h2>
+            <p>Práctica interactiva · 50 reactivos</p>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>Progreso</span>
+              <span id="progress-text">0/50 · 0%</span>
+            </div>
+            <div class="progress">
+              <div class="progress-bar" id="progress-bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card result-card hidden" id="result-card">
+        <div class="result-box">
+          <div>
+            <h2 style="margin-bottom: 6px;">Resultado final</h2>
+            <p class="score-text" id="score-text">Obtuviste 0 aciertos de 50.</p>
+            <p class="result-message" id="result-message"></p>
+          </div>
+
+          <div class="score-box">
+            <div class="score-label">Calificación</div>
+            <div class="score-value" id="score-percent">0%</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="restart-btn">Intentar de nuevo</button>
+        </div>
+      </div>
+
+      <div id="questions-container"></div>
+
+      <div class="sticky-submit" id="submit-wrap">
+        <div class="floating-submit">
+          <button class="btn btn-primary btn-block" id="submit-btn" style="margin-top: 0;">
+            Ver resultado final
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        id: 1,
+        question: "Desde una perspectiva conceptual, la mercadotecnia puede entenderse como:",
+        options: [
+          "El proceso exclusivo de promoción de bienes y servicios",
+          "El conjunto de actividades orientadas a satisfacer necesidades mediante procesos de intercambio",
+          "La administración de recursos financieros en una empresa",
+          "El sistema de distribución de productos industriales"
+        ],
+        answer: 1,
+        explanation: "La mercadotecnia no se limita a vender o promover; busca satisfacer necesidades mediante intercambios de valor."
+      },
+      {
+        id: 2,
+        question: "Una empresa que centra su estrategia en comprender y satisfacer las necesidades del consumidor está aplicando una orientación hacia:",
+        options: ["Producción", "Ventas", "Mercado", "Distribución"],
+        answer: 2,
+        explanation: "La orientación al mercado se enfoca en conocer al consumidor y responder a sus necesidades reales."
+      },
+      {
+        id: 3,
+        question: "¿Cuál de las siguientes afirmaciones refleja mejor la naturaleza de la mercadotecnia moderna?",
+        options: [
+          "Se enfoca únicamente en incrementar ventas",
+          "Se orienta a la satisfacción del consumidor y a la creación de valor",
+          "Prioriza la reducción de costos de producción",
+          "Se limita a las actividades publicitarias"
+        ],
+        answer: 1,
+        explanation: "La mercadotecnia moderna busca crear valor para el cliente y relaciones duraderas, no solo vender."
+      },
+      {
+        id: 4,
+        question: "En el contexto de mercadotecnia, el intercambio, como concepto central, implica:",
+        options: [
+          "Transferencia unilateral de bienes",
+          "Interacción entre dos partes que buscan obtener valor",
+          "Transferencia de dinero únicamente",
+          "Distribución de productos sin negociación"
+        ],
+        answer: 1,
+        explanation: "El intercambio ocurre cuando dos partes entregan algo de valor para obtener un beneficio."
+      },
+      {
+        id: 5,
+        question: "En el contexto de mercadotecnia, las necesidades se diferencian de los deseos porque:",
+        options: [
+          "Las necesidades son creadas por la publicidad",
+          "Los deseos son estados básicos del ser humano",
+          "Las necesidades son estados de carencia, mientras los deseos dependen de la cultura",
+          "Los deseos siempre son indispensables"
+        ],
+        answer: 2,
+        explanation: "Las necesidades son básicas; los deseos son formas específicas influenciadas por cultura y contexto."
+      },
+      {
+        id: 6,
+        question: "El incremento de la participación de mercado se refiere a:",
+        options: [
+          "La expansión territorial de una empresa",
+          "El porcentaje de ventas que posee una empresa respecto al mercado total",
+          "La cantidad de productos fabricados",
+          "El número de consumidores potenciales"
+        ],
+        answer: 1,
+        explanation: "La participación de mercado mide qué parte de las ventas totales del mercado corresponde a una empresa."
+      },
+      {
+        id: 7,
+        question: "Cuando una empresa logra posicionar favorablemente su producto frente a la competencia, uno de los resultados más probables es:",
+        options: [
+          "Reducción de la demanda",
+          "Incremento en la preferencia del consumidor",
+          "Disminución del mercado",
+          "Eliminación del intercambio comercial"
+        ],
+        answer: 1,
+        explanation: "Un buen posicionamiento hace que el consumidor recuerde y prefiera la marca frente a otras."
+      },
+      {
+        id: 8,
+        question: "El crecimiento territorial de las ventas se relaciona principalmente con:",
+        options: [
+          "La diversificación del mercado",
+          "La expansión geográfica del producto",
+          "El aumento de la producción industrial",
+          "La segmentación del mercado"
+        ],
+        answer: 1,
+        explanation: "Crecimiento territorial significa vender en más zonas o regiones geográficas."
+      },
+      {
+        id: 9,
+        question: "La mejora de la imagen corporativa contribuye a:",
+        options: [
+          "Reducir costos de producción",
+          "Fortalecer la percepción del consumidor hacia la empresa",
+          "Eliminar la competencia",
+          "Disminuir la demanda"
+        ],
+        answer: 1,
+        explanation: "Una buena imagen corporativa genera confianza, reputación y mejor percepción en el público."
+      },
+      {
+        id: 10,
+        question: "El objetivo económico fundamental de la mercadotecnia dentro de una organización consiste en:",
+        options: [
+          "Incrementar la producción industrial",
+          "Generar utilidades sostenibles mediante el intercambio",
+          "Eliminar intermediarios",
+          "Reducir el número de consumidores"
+        ],
+        answer: 1,
+        explanation: "La mercadotecnia debe contribuir a la rentabilidad de la empresa de manera sostenible."
+      },
+      {
+        id: 11,
+        question: "La función primaria de la mercadotecnia en una organización es:",
+        options: [
+          "Controlar los recursos financieros",
+          "Identificar y satisfacer necesidades del mercado",
+          "Establecer normas legales",
+          "Administrar recursos humanos"
+        ],
+        answer: 1,
+        explanation: "La función básica de mercadotecnia es detectar necesidades y responder a ellas con valor."
+      },
+      {
+        id: 12,
+        question: "Cuando una empresa obtiene ingresos a través de la venta de bienes o servicios está cumpliendo una función relacionada con:",
+        options: [
+          "La supervivencia organizacional",
+          "La producción industrial",
+          "La administración pública",
+          "La planificación económica nacional"
+        ],
+        answer: 0,
+        explanation: "Los ingresos permiten que la empresa se mantenga operando, por eso se vinculan con su supervivencia."
+      },
+      {
+        id: 13,
+        question: "Facilitar el intercambio de bienes, ideas y valores implica:",
+        options: [
+          "Generar monopolios",
+          "Promover relaciones comerciales entre oferentes y demandantes",
+          "Reducir la competencia",
+          "Eliminar intermediarios"
+        ],
+        answer: 1,
+        explanation: "La mercadotecnia conecta a quienes ofrecen algo con quienes lo necesitan o desean."
+      },
+      {
+        id: 14,
+        question: "El desarrollo de productos con aceptación en el mercado requiere principalmente:",
+        options: [
+          "Comprender las necesidades del consumidor",
+          "Aumentar la publicidad",
+          "Reducir el precio",
+          "Eliminar la competencia"
+        ],
+        answer: 0,
+        explanation: "Sin conocer al consumidor, es difícil crear productos que realmente tengan aceptación."
+      },
+      {
+        id: 15,
+        question: "La mercadotecnia contribuye al bienestar social porque:",
+        options: [
+          "Reduce el consumo",
+          "Facilita el intercambio económico y el desarrollo",
+          "Limita la producción",
+          "Elimina la competencia"
+        ],
+        answer: 1,
+        explanation: "Al facilitar intercambios útiles, la mercadotecnia ayuda a cubrir necesidades y dinamiza la economía."
+      },
+      {
+        id: 16,
+        question: "En términos de mercadotecnia, el mercado se define como:",
+        options: [
+          "El espacio físico donde se venden productos",
+          "El conjunto de compradores potenciales de un producto",
+          "Un sistema económico global",
+          "Una institución financiera"
+        ],
+        answer: 1,
+        explanation: "El mercado no es solo un lugar físico, sino el grupo de compradores actuales o potenciales."
+      },
+      {
+        id: 17,
+        question: "¿Cuál de los siguientes elementos es indispensable para la existencia de un mercado?",
+        options: ["Intercambio", "Gobierno", "Producción industrial", "Legislación fiscal"],
+        answer: 0,
+        explanation: "Sin intercambio no existe la relación básica entre oferta y demanda que da origen al mercado."
+      },
+      {
+        id: 18,
+        question: "Un mercado internacional se caracteriza por:",
+        options: [
+          "Intercambio comercial dentro de un país",
+          "Intercambio de bienes y servicios entre diferentes países",
+          "Venta de productos locales",
+          "Distribución nacional"
+        ],
+        answer: 1,
+        explanation: "Se llama internacional cuando las operaciones comerciales involucran más de un país."
+      },
+      {
+        id: 19,
+        question: "Cuando existe gran número de oferentes y demandantes en un mercado se genera:",
+        options: ["Competencia", "Monopolio", "Intervención gubernamental", "Exclusividad comercial"],
+        answer: 0,
+        explanation: "Muchos vendedores y compradores favorecen un entorno competitivo."
+      },
+      {
+        id: 20,
+        question: "El análisis del mercado permite a las empresas:",
+        options: ["Tomar decisiones estratégicas", "Reducir la producción", "Eliminar consumidores", "Evitar competencia"],
+        answer: 0,
+        explanation: "Analizar el mercado ayuda a decidir precios, productos, promoción y segmentos."
+      },
+      {
+        id: 21,
+        question: "La segmentación del mercado consiste en:",
+        options: [
+          "Dividir el mercado total en grupos con características similares",
+          "Reducir el mercado",
+          "Incrementar la producción",
+          "Eliminar consumidores"
+        ],
+        answer: 0,
+        explanation: "Segmentar es separar al mercado en grupos para atenderlos mejor."
+      },
+      {
+        id: 22,
+        question: "Un criterio demográfico de segmentación sería:",
+        options: ["Edad", "Estilo de vida", "Personalidad", "Cultura"],
+        answer: 0,
+        explanation: "La edad es una variable demográfica, al igual que sexo, ingreso u ocupación."
+      },
+      {
+        id: 23,
+        question: "La principal ventaja de segmentar el mercado es:",
+        options: [
+          "Incrementar la competencia",
+          "Dirigir estrategias específicas a grupos de consumidores",
+          "Reducir los productos",
+          "Eliminar la publicidad"
+        ],
+        answer: 1,
+        explanation: "Segmentar permite adaptar el mensaje y la oferta a públicos concretos."
+      },
+      {
+        id: 24,
+        question: "Cuando una empresa selecciona un grupo específico de consumidores para dirigir su estrategia está realizando:",
+        options: ["Mercado masivo", "Mercado objetivo", "Mercado internacional", "Mercado institucional"],
+        answer: 1,
+        explanation: "El mercado objetivo es el segmento elegido para concentrar los esfuerzos."
+      },
+      {
+        id: 25,
+        question: "La segmentación adecuada permite:",
+        options: [
+          "Mejorar la eficiencia de las estrategias de mercadotecnia",
+          "Reducir la producción",
+          "Evitar consumidores",
+          "Eliminar el mercado"
+        ],
+        answer: 0,
+        explanation: "Las acciones son más eficientes cuando se dirigen al público correcto."
+      },
+      {
+        id: 26,
+        question: "El posicionamiento se refiere a:",
+        options: [
+          "Ubicación física del producto en una tienda",
+          "Lugar que ocupa una marca en la mente del consumidor",
+          "Precio del producto",
+          "Distribución del producto"
+        ],
+        answer: 1,
+        explanation: "Posicionarse significa cómo es percibida la marca mentalmente por el consumidor."
+      },
+      {
+        id: 27,
+        question: "Una estrategia de posicionamiento eficaz permite:",
+        options: [
+          "Diferenciar el producto de la competencia",
+          "Eliminar consumidores",
+          "Reducir el mercado",
+          "Disminuir ventas"
+        ],
+        answer: 0,
+        explanation: "El posicionamiento exitoso resalta atributos distintivos frente a otras marcas."
+      },
+      {
+        id: 28,
+        question: "La identidad corporativa incluye elementos como:",
+        options: [
+          "Logotipo, imagen y valores de la empresa",
+          "Precio del producto",
+          "Costos de producción",
+          "Sistema financiero"
+        ],
+        answer: 0,
+        explanation: "La identidad corporativa reúne elementos visuales y conceptuales de la organización."
+      },
+      {
+        id: 29,
+        question: "El macroambiente está compuesto por:",
+        options: [
+          "Factores externos que afectan a la empresa",
+          "Factores internos de la organización",
+          "Procesos productivos",
+          "Sistemas administrativos"
+        ],
+        answer: 0,
+        explanation: "El macroambiente incluye fuerzas externas como economía, política o tecnología."
+      },
+      {
+        id: 30,
+        question: "Un factor del macroambiente sería:",
+        options: ["Economía nacional", "Proveedores", "Empleados", "Clientes"],
+        answer: 0,
+        explanation: "La economía nacional es una variable externa amplia, por eso pertenece al macroambiente."
+      },
+      {
+        id: 31,
+        question: "Los clientes pertenecen al:",
+        options: ["Macroambiente", "Microambiente", "Ambiente político", "Ambiente económico"],
+        answer: 1,
+        explanation: "Los clientes forman parte del entorno cercano con el que la empresa interactúa directamente."
+      },
+      {
+        id: 32,
+        question: "Los proveedores forman parte del:",
+        options: ["Microambiente", "Macroambiente", "Ambiente social", "Ambiente cultural"],
+        answer: 0,
+        explanation: "Los proveedores son actores cercanos que influyen directamente en la operación de la empresa."
+      },
+      {
+        id: 33,
+        question: "El entorno tecnológico influye principalmente en:",
+        options: [
+          "El desarrollo de productos y procesos",
+          "La cultura organizacional",
+          "La política gubernamental",
+          "El sistema judicial"
+        ],
+        answer: 0,
+        explanation: "La tecnología cambia cómo se diseñan productos, se producen y se comercializan."
+      },
+      {
+        id: 34,
+        question: "La administración de la mercadotecnia consiste en:",
+        options: [
+          "Planificar, organizar y controlar estrategias de mercado",
+          "Reducir consumidores",
+          "Eliminar la competencia",
+          "Controlar precios internacionales"
+        ],
+        answer: 0,
+        explanation: "Administrar mercadotecnia implica planear y controlar acciones orientadas al mercado."
+      },
+      {
+        id: 35,
+        question: "Una estrategia de mercadotecnia se diseña con el propósito de:",
+        options: [
+          "Alcanzar objetivos organizacionales",
+          "Reducir la producción",
+          "Eliminar clientes",
+          "Evitar la competencia"
+        ],
+        answer: 0,
+        explanation: "Las estrategias sirven para cumplir metas de ventas, posicionamiento, crecimiento o fidelización."
+      },
+      {
+        id: 36,
+        question: "La planeación estratégica permite:",
+        options: [
+          "Anticipar cambios del mercado",
+          "Eliminar consumidores",
+          "Reducir ventas",
+          "Evitar competencia"
+        ],
+        answer: 0,
+        explanation: "Planear estratégicamente ayuda a prever escenarios y responder mejor a cambios del entorno."
+      },
+      {
+        id: 37,
+        question: "Una empresa que analiza hábitos de compra de los consumidores está aplicando:",
+        options: [
+          "Investigación de mercado",
+          "Producción industrial",
+          "Administración pública",
+          "Derecho comercial"
+        ],
+        answer: 0,
+        explanation: "Estudiar hábitos, preferencias y conductas del consumidor es investigación de mercado."
+      },
+      {
+        id: 38,
+        question: "Una empresa que introduce un nuevo producto para jóvenes entre 18 y 25 años está aplicando:",
+        options: [
+          "Segmentación de mercado",
+          "Macroambiente",
+          "Planeación fiscal",
+          "Administración financiera"
+        ],
+        answer: 0,
+        explanation: "Dirigirse a jóvenes de cierta edad implica segmentar por criterio demográfico."
+      },
+      {
+        id: 39,
+        question: "Una empresa que busca diferenciar su producto mediante calidad y diseño está utilizando una estrategia de:",
+        options: ["Posicionamiento", "Producción", "Distribución", "Regulación"],
+        answer: 0,
+        explanation: "La calidad y el diseño ayudan a posicionar el producto con una imagen distintiva."
+      },
+      {
+        id: 40,
+        question: "Si una empresa adapta sus estrategias debido a una crisis económica nacional está reaccionando a un factor del:",
+        options: ["Macroambiente", "Microambiente", "Ambiente interno", "Ambiente operativo"],
+        answer: 0,
+        explanation: "Una crisis económica nacional es una fuerza externa general del macroambiente."
+      },
+      {
+        id: 41,
+        question: "Si un producto satisface necesidades básicas del consumidor pero no logra aceptación en el mercado, la causa más probable sería:",
+        options: [
+          "Falta de estrategia de mercadotecnia",
+          "Exceso de consumidores",
+          "Falta de producción",
+          "Eliminación de competencia"
+        ],
+        answer: 0,
+        explanation: "Un buen producto puede fracasar si no se comunica, posiciona o distribuye correctamente."
+      },
+      {
+        id: 42,
+        question: "Una empresa que ignora las necesidades del consumidor probablemente experimentará:",
+        options: [
+          "Reducción de competitividad",
+          "Aumento de ventas",
+          "Crecimiento del mercado",
+          "Incremento de utilidades"
+        ],
+        answer: 0,
+        explanation: "Ignorar al consumidor hace que la empresa pierda relevancia frente a competidores."
+      },
+      {
+        id: 43,
+        question: "El éxito de una estrategia de mercadotecnia depende principalmente de:",
+        options: [
+          "Comprender al consumidor",
+          "Aumentar la producción",
+          "Reducir costos",
+          "Eliminar competidores"
+        ],
+        answer: 0,
+        explanation: "Entender al consumidor es la base para diseñar ofertas y mensajes efectivos."
+      },
+      {
+        id: 44,
+        question: "Cuando las empresas compiten ofreciendo productos similares se genera:",
+        options: ["Mercado competitivo", "Monopolio", "Oligopolio", "Mercado cerrado"],
+        answer: 0,
+        explanation: "Si varias empresas ofrecen productos similares, existe competencia entre ellas."
+      },
+      {
+        id: 45,
+        question: "La satisfacción del consumidor genera:",
+        options: [
+          "Fidelidad y repetición de compra",
+          "Reducción del mercado",
+          "Eliminación de ventas",
+          "Disminución del consumo"
+        ],
+        answer: 0,
+        explanation: "Un cliente satisfecho tiende a volver a comprar y recomendar la marca."
+      },
+      {
+        id: 46,
+        question: "¿Cuál de los siguientes NO es un objetivo directo de la mercadotecnia?",
+        options: [
+          "Satisfacer necesidades del consumidor",
+          "Mejorar la imagen de la empresa",
+          "Controlar el sistema económico nacional",
+          "Incrementar la participación de mercado"
+        ],
+        answer: 2,
+        explanation: "La mercadotecnia opera a nivel empresarial, no controla el sistema económico de un país."
+      },
+      {
+        id: 47,
+        question: "La mercadotecnia se diferencia de las ventas porque:",
+        options: [
+          "Las ventas se enfocan en el consumidor",
+          "La mercadotecnia se enfoca en comprender al mercado antes de vender",
+          "Las ventas analizan el mercado",
+          "La mercadotecnia solo promueve productos"
+        ],
+        answer: 1,
+        explanation: "Mercadotecnia investiga y planea antes de vender; ventas se centra más en cerrar la transacción."
+      },
+      {
+        id: 48,
+        question: "Una empresa orientada a la producción se caracteriza por:",
+        options: [
+          "Priorizar eficiencia productiva sobre necesidades del consumidor",
+          "Analizar constantemente el mercado",
+          "Aplicar segmentación",
+          "Orientarse al consumidor"
+        ],
+        answer: 0,
+        explanation: "La orientación a la producción privilegia fabricar eficientemente más que entender al cliente."
+      },
+      {
+        id: 49,
+        question: "Si una empresa aumenta sus ventas pero pierde imagen frente al consumidor, esto indica que:",
+        options: [
+          "La estrategia de mercadotecnia es incompleta",
+          "La empresa tiene éxito total",
+          "El mercado desapareció",
+          "La competencia fue eliminada"
+        ],
+        answer: 0,
+        explanation: "Vender más no garantiza una estrategia integral si la percepción de la marca se deteriora."
+      },
+      {
+        id: 50,
+        question: "La mercadotecnia moderna se distingue por:",
+        options: [
+          "Centrarse en el producto",
+          "Centrarse en el consumidor",
+          "Centrarse en la producción",
+          "Centrarse en el gobierno"
+        ],
+        answer: 1,
+        explanation: "El enfoque actual pone al consumidor en el centro de las decisiones de mercadotecnia."
+      }
+    ];
+
+    let examQuestions = [];
+    let selected = {};
+    let submitted = false;
+
+    const startScreen = document.getElementById("start-screen");
+    const examScreen = document.getElementById("exam-screen");
+    const totalStart = document.getElementById("total-start");
+    const progressText = document.getElementById("progress-text");
+    const progressBar = document.getElementById("progress-bar");
+    const questionsContainer = document.getElementById("questions-container");
+    const submitBtn = document.getElementById("submit-btn");
+    const resultCard = document.getElementById("result-card");
+    const scoreText = document.getElementById("score-text");
+    const scorePercent = document.getElementById("score-percent");
+    const resultMessage = document.getElementById("result-message");
+
+    totalStart.textContent = questions.length;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getResultMessage(percentage) {
+      if (percentage === 100) return "Excelente, dominaste todos los temas.";
+      if (percentage >= 80) return "Muy buen resultado, tienes un dominio sólido.";
+      if (percentage >= 60) return "Buen avance, pero todavía puedes reforzar algunos temas.";
+      if (percentage >= 40) return "Necesitas estudiar un poco más para mejorar.";
+      return "Conviene repasar nuevamente el contenido antes del examen.";
+    }
+
+    function getAnsweredCount() {
+      return Object.keys(selected).length;
+    }
+
+    function getScore() {
+      return examQuestions.reduce((acc, q) => {
+        return acc + (selected[q.id] === q.answer ? 1 : 0);
+      }, 0);
+    }
+
+    function updateProgress() {
+      const answered = getAnsweredCount();
+      const total = examQuestions.length;
+      const percent = total ? Math.round((answered / total) * 100) : 0;
+
+      progressText.textContent = `${answered}/${total} · ${percent}%`;
+      progressBar.style.width = `${percent}%`;
+      submitBtn.disabled = answered === 0;
+    }
+
+    function renderQuestions() {
+      questionsContainer.innerHTML = "";
+
+      examQuestions.forEach((q, index) => {
+        const chosen = selected[q.id];
+        const alreadyAnswered = chosen !== undefined;
+        const isCorrect = chosen === q.answer;
+
+        const card = document.createElement("div");
+        card.className = "question-card";
+
+        const statusClass = alreadyAnswered
+          ? (isCorrect ? "correct" : "incorrect")
+          : "pending";
+
+        const statusText = alreadyAnswered
+          ? (isCorrect ? "Correcta" : "Incorrecta")
+          : "Pendiente";
+
+        const optionsHtml = q.options.map((option, optionIndex) => {
+          const active = chosen === optionIndex;
+          const showCorrect = alreadyAnswered && optionIndex === q.answer;
+          const showWrong = alreadyAnswered && active && optionIndex !== q.answer;
+
+          let classes = "option";
+          if (showCorrect) {
+            classes += " correct";
+          } else if (showWrong) {
+            classes += " wrong";
+          } else if (active) {
+            classes += " selected";
+          }
+
+          let icon = "";
+          if (showCorrect) icon = "✓";
+          if (showWrong) icon = "✗";
+
+          return `
+            <button
+              class="${classes}"
+              ${alreadyAnswered ? "disabled" : ""}
+              onclick="selectOption(${q.id}, ${optionIndex})"
+              type="button"
+            >
+              <div class="option-text">
+                <span class="option-letter">${String.fromCharCode(65 + optionIndex)})</span>
+                ${option}
+              </div>
+              <div class="option-icon">${icon}</div>
+            </button>
+          `;
+        }).join("");
+
+        let feedbackHtml = "";
+        if (alreadyAnswered) {
+          feedbackHtml = `
+            <div class="feedback-box">
+              <div class="feedback-title ${isCorrect ? "correct" : "incorrect"}">
+                ${isCorrect ? "Tu respuesta fue correcta." : "Tu respuesta fue incorrecta."}
+              </div>
+              <div><strong>Respuesta correcta:</strong> ${String.fromCharCode(65 + q.answer)}) ${q.options[q.answer]}</div>
+              <div style="margin-top: 6px;"><strong>Explicación:</strong> ${q.explanation}</div>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="question-header">
+            <div>
+              <div class="question-number">Reactivo ${index + 1}</div>
+              <p class="question-text">${q.question}</p>
+            </div>
+            <div class="status ${statusClass}">${statusText}</div>
+          </div>
+
+          <div class="options">
+            ${optionsHtml}
+          </div>
+
+          ${feedbackHtml}
+        `;
+
+        questionsContainer.appendChild(card);
+      });
+
+      updateProgress();
+    }
+
+    function selectOption(questionId, optionIndex) {
+      if (selected[questionId] !== undefined) return;
+      selected[questionId] = optionIndex;
+      renderQuestions();
+    }
+
+    function startExam() {
+      examQuestions = shuffleArray(questions);
+      selected = {};
+      submitted = false;
+
+      startScreen.classList.add("hidden");
+      examScreen.classList.remove("hidden");
+      resultCard.classList.add("hidden");
+
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function submitExam() {
+      const answered = getAnsweredCount();
+      if (answered === 0) return;
+
+      submitted = true;
+
+      const score = getScore();
+      const total = examQuestions.length;
+      const percentage = Math.round((score / total) * 100);
+
+      scoreText.textContent = `Obtuviste ${score} aciertos de ${total}.`;
+      scorePercent.textContent = `${percentage}%`;
+      resultMessage.textContent = getResultMessage(percentage);
+
+      resultCard.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function restartExam() {
+      startScreen.classList.remove("hidden");
+      examScreen.classList.add("hidden");
+      resultCard.classList.add("hidden");
+      selected = {};
+      submitted = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("start-btn").addEventListener("click", startExam);
+    document.getElementById("submit-btn").addEventListener("click", submitExam);
+    document.getElementById("restart-btn").addEventListener("click", restartExam);
+
+    window.selectOption = selectOption;
+  </script>
+</body>
+</html>
